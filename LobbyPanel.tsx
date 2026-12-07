@@ -31,6 +31,7 @@ import {
   DailyQuest
 } from './types.ts';
 import { AVAILABLE_GAMES, INITIAL_DAILY_QUESTS } from './mockData.ts';
+import type { BoardMatch } from './BoardGamePicker.tsx';
 import { GamesTournamentsCards } from './GamesTournamentsCards.tsx';
 
 interface LobbyPanelProps {
@@ -46,7 +47,7 @@ interface LobbyPanelProps {
   onPanelChange: (panel: PanelType) => void;
   onWalletTab: () => void;
   onRegisterTournament: (t: Tournament) => Ticket | undefined;
-  onPlayGame: (game: GameCardItem) => void;
+  onPlayGame: (game: GameCardItem, opponent: BoardMatch['opponent']) => void;
   onClaimQuestReward?: (questId: string, reward: number, xp: number) => void;
 }
 
@@ -75,27 +76,7 @@ const LobbyPanel: React.FC<LobbyPanelProps> = ({
 
   return (
     <div className="max-w-7xl mx-auto space-y-8 sm:space-y-12 animate-in fade-in duration-500 pb-28 px-1 sm:px-2 relative z-10">
-      {/* Motto Section with Neon Accents */}
-      <div className="text-center py-2 sm:py-5 px-2">
-        <div className="inline-block relative max-w-full">
-          <h2 
-            style={{ 
-              fontFamily: 'Outfit, sans-serif', 
-              color: '#f5f3ff', 
-              textDecoration: 'underline', 
-              textDecorationColor: '#38bdf8',
-              textUnderlineOffset: '6px',
-              textDecorationThickness: '2px'
-            }} 
-            className="text-xl sm:text-3xl md:text-4xl font-black italic uppercase leading-tight drop-shadow-[0_0_22px_rgba(168,85,247,0.45)] tracking-wide break-words"
-          >
-            "tell the world that i am here"
-          </h2>
-          <div className="absolute -top-3 -right-4 sm:-right-6 text-cyan-300 animate-bounce">
-            <Zap size={16} className="fill-cyan-300 drop-shadow-[0_0_10px_rgba(56,189,248,0.8)]" />
-          </div>
-        </div>
-      </div>
+      <h1 className="text-3xl font-bold text-white sm:text-4xl">Lobby</h1>
 
       {/* Profile Card with Glowing Light Purple Aura */}
       <div className="glass-panel p-4 sm:p-8 md:p-10 rounded-3xl sm:rounded-[2.5rem] border-2 border-purple-400/50 flex flex-col md:flex-row items-center gap-5 sm:gap-7 md:gap-10 shadow-[0_0_45px_rgba(192,132,252,0.35)] relative overflow-hidden group hover:border-purple-300 transition-all duration-500 bg-gradient-to-r from-[#26124d]/95 via-[#1d0e40]/95 to-[#261048]/95">
@@ -156,7 +137,7 @@ const LobbyPanel: React.FC<LobbyPanelProps> = ({
                   onClick={() => onPanelChange(PanelType.ARENA)} 
                   className="w-full sm:w-auto px-5 sm:px-7 py-3 sm:py-3.5 bg-gradient-to-r from-purple-600 via-fuchsia-600 to-cyan-500 text-white rounded-xl text-xs sm:text-[10px] font-black uppercase tracking-widest shadow-[0_0_28px_rgba(192,132,252,0.6)] hover:shadow-[0_0_38px_rgba(34,211,238,0.8)] hover:scale-105 active:scale-95 transition-all flex items-center justify-center gap-2 border border-purple-300/60 cursor-pointer min-h-[44px]"
                 >
-                  <Swords size={16} className="text-cyan-200 shrink-0" /> <span>ENTER ARENA (PVP & BOT HUB)</span>
+                  <Swords size={16} className="text-cyan-200 shrink-0" /> <span>Board games</span>
                 </button>
                 <button 
                   onClick={onWalletTab} 
@@ -175,7 +156,7 @@ const LobbyPanel: React.FC<LobbyPanelProps> = ({
       {/* ======================================================== */}
       <GamesTournamentsCards
         games={AVAILABLE_GAMES}
-        tournaments={upcomingTournaments}
+        tournaments={upcomingTournaments.filter(tournament => tournament.status !== 'completed')}
         fixtures={fixtures}
         quests={INITIAL_DAILY_QUESTS}
         streams={streams}
@@ -184,7 +165,6 @@ const LobbyPanel: React.FC<LobbyPanelProps> = ({
         onPlayGame={onPlayGame}
         onRegisterTournament={onRegisterTournament}
         onClaimQuestReward={onClaimQuestReward}
-        onOpenDuels={() => onPanelChange(PanelType.PVP)}
         onOpenFixtures={() => onPanelChange(PanelType.FIXTURES)}
         onOpenStreams={() => onPanelChange(PanelType.STREAMING)}
       />
